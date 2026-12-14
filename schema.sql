@@ -1,58 +1,36 @@
-CREATE DATABASE scouting_report
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+PRAGMA foreign_keys = ON;
 
-USE scouting_report;
-
-CREATE TABLE players (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    first_name VARCHAR(100) NOT NULL,
-    last_name VARCHAR(100) NOT NULL,
-    age TINYINT UNSIGNED NOT NULL,
-    nationality VARCHAR(100),
-    club VARCHAR(150),
-    strong_foot ENUM('Rechts', 'Links', 'Beidfüssig'),
-    position ENUM(
-        'Torwart',
-        'Innenverteidiger',
-        'Aussenverteidiger',
-        'Defensives Mittelfeld',
-        'Zentrales Mittelfeld',
-        'Offensives Mittelfeld',
-        'Flügelspieler',
-        'Stürmer'
-    ) NOT NULL,
-
-    pace TINYINT UNSIGNED,
-    shooting TINYINT UNSIGNED,
-    passing TINYINT UNSIGNED,
-    dribbling TINYINT UNSIGNED,
-    defending TINYINT UNSIGNED,
-    physical TINYINT UNSIGNED,
-    technique TINYINT UNSIGNED,
-
-    market_value VARCHAR(100),
-    potential ENUM('Sehr hoch', 'Hoch', 'Mittel', 'Begrenzt'),
-    transfer_interest ENUM('Sehr hoch', 'Mittel', 'Gering'),
-
+CREATE TABLE IF NOT EXISTS players (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    first_name TEXT NOT NULL CHECK (length(first_name) BETWEEN 1 AND 100),
+    last_name TEXT NOT NULL CHECK (length(last_name) BETWEEN 1 AND 100),
+    age INTEGER NOT NULL CHECK (age BETWEEN 5 AND 99),
+    nationality TEXT,
+    club TEXT,
+    strong_foot TEXT CHECK (strong_foot IS NULL OR strong_foot IN ('Rechts', 'Links', 'Beidfüssig')),
+    position TEXT NOT NULL CHECK (position IN (
+        'Torwart', 'Innenverteidiger', 'Aussenverteidiger',
+        'Defensives Mittelfeld', 'Zentrales Mittelfeld',
+        'Offensives Mittelfeld', 'Flügelspieler', 'Stürmer'
+    )),
+    pace INTEGER NOT NULL CHECK (pace BETWEEN 1 AND 99),
+    shooting INTEGER NOT NULL CHECK (shooting BETWEEN 1 AND 99),
+    passing INTEGER NOT NULL CHECK (passing BETWEEN 1 AND 99),
+    dribbling INTEGER NOT NULL CHECK (dribbling BETWEEN 1 AND 99),
+    defending INTEGER NOT NULL CHECK (defending BETWEEN 1 AND 99),
+    physical INTEGER NOT NULL CHECK (physical BETWEEN 1 AND 99),
+    technique INTEGER NOT NULL CHECK (technique BETWEEN 1 AND 99),
+    market_value TEXT,
+    potential TEXT CHECK (potential IS NULL OR potential IN ('Sehr hoch', 'Hoch', 'Mittel', 'Begrenzt')),
+    transfer_interest TEXT CHECK (transfer_interest IS NULL OR transfer_interest IN ('Sehr hoch', 'Mittel', 'Gering')),
     strengths TEXT,
     weaknesses TEXT,
-    recommendation ENUM(
-        'Unbedingt verpflichten',
-        'Weiter beobachten',
-        'Nur bei passendem Preis',
-        'Nicht verpflichten'
-    ),
+    recommendation TEXT CHECK (recommendation IS NULL OR recommendation IN (
+        'Unbedingt verpflichten', 'Weiter beobachten',
+        'Nur bei passendem Preis', 'Nicht verpflichten'
+    )),
     notes TEXT,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    CHECK (age BETWEEN 5 AND 99),
-    CHECK (pace BETWEEN 1 AND 99),
-    CHECK (shooting BETWEEN 1 AND 99),
-    CHECK (passing BETWEEN 1 AND 99),
-    CHECK (dribbling BETWEEN 1 AND 99),
-    CHECK (defending BETWEEN 1 AND 99),
-    CHECK (physical BETWEEN 1 AND 99),
-    CHECK (technique BETWEEN 1 AND 99)
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_players_name ON players (last_name, first_name);
